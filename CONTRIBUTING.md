@@ -14,7 +14,7 @@ No build step. The app is static files served by `server.js`, plus one serverles
 
 See `ARCHITECTURE.md`. Short version:
 
-- `public/` — the entire front end, loaded as plain scripts in the order `data.js`, `data2.js`, `js/cpcb.js`, `app.js`
+- `public/` — the entire front end, loaded as plain scripts in the order `data.js`, `data2.js`, `js/strings.js`, `js/utils.js`, `js/cpcb.js`, `app.js`
 - `lib/guidance-core.js` — the Gemini call, shared by the local server and the Vercel function
 - `api/guidance.js` — the serverless wrapper around that shared module
 - `tests/` — `node:test` suites, run with `npm test`

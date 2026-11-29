@@ -1,10 +1,10 @@
 'use strict';
 
+const { pad, tier, safetyLevel, dayKey, dayNum, escapeHtml, escapeIcs } = window.SmogUtils;
+
 /* ---------- named constants ---------- */
 const AQI_MAX_SCALE = 300;
 const AQI_ALERT_THRESHOLD = 300;
-const AQI_TIER_LIMITS = [50, 100, 150, 200, 300];
-const AQI_SAFETY_CUTOFFS = [100, 200];
 
 const FETCH_TIMEOUT_MS = 9000;
 const AI_TIMEOUT_MS = 14000;
@@ -44,7 +44,6 @@ const TREE_CARD_SCALES = [0.3, 0.5, 0.65, 0.8, 0.9, 1];
 const MAX_CITY_RESULTS = 80;
 const MAX_NAME_LEN = 50;
 const MAX_THOUGHT_LEN = 120;
-const MS_PER_DAY = 864e5;
 const MINUTES_PER_DAY = 1440;
 const APP_CREDIT = 'SmogSafe · Developed by Amit Vyas';
 
@@ -86,158 +85,6 @@ const store = {
     } catch (_) {
       /* ignore storage quota/privacy errors */
     }
-  }
-};
-
-/**
- * Zero-pad a number to two digits.
- * @param {number} n numeric value
- * @returns {string}
- */
-const pad = (n) => String(n).padStart(2, '0');
-
-const T = {
-  en: {
-    navAir: 'Air now',
-    navSafety: 'Safety',
-    navPlan: 'My plan',
-    navShare: 'Daily status',
-    live: 'Live',
-    eyebrow: 'LIVE AIR QUALITY · EVERY CITY',
-    heroTitle: 'Know the air.<br><em>Protect your day.</em>',
-    heroSub: 'Pick a country and a city for live air quality, safety steps, an age-wise plan and a daily status to share.',
-    country: 'Country',
-    city: 'City',
-    myLoc: 'My location',
-    pollutants: 'Pollutants',
-    forecast: 'Next 24 hours',
-    board: 'Live world board',
-    boardHint: 'US AQI right now',
-    k2: '02 / STAY SAFE',
-    safetyT: 'Do this. Avoid that.',
-    dos: 'Do',
-    donts: 'Avoid',
-    maskT: 'Mask and home air',
-    k3: '03 / YOUR PLAN',
-    planT: 'A day plan for your age group',
-    aiK: 'AI GUIDANCE',
-    repeat: 'Repeat daily',
-    addAll: 'Add whole day to Google Calendar',
-    k4: '04 / DAILY STATUS',
-    shareT: 'Safe air. Safe earth. Go green.',
-    treeT: 'Plant a tree pledge',
-    plant: "Plant today's tree",
-    shareH: 'Share your status',
-    shareP: 'One card a day, with the date. Same card all day, a new one tomorrow.',
-    share: 'Share',
-    download: 'Download',
-    disc: "Not a medical diagnosis. US AQI from Copernicus CAMS via Open-Meteo; not comparable with India's CPCB AQI.",
-    best: 'Best time',
-    updated: 'Updated',
-    local: 'local',
-    loading: 'Loading…',
-    retry: 'Data unavailable. Tap to retry',
-    planted: 'Pledge made today. Thank you!',
-    seed: 'Make a pledge to grow your tree.',
-    streak: 'day streak',
-    nocity: 'City not found',
-    typeMore: 'Type to search any city…',
-    alert: '⚠ Hazardous air. Stay indoors and keep windows sealed.',
-    saved: 'Saved. Attach it to your status.',
-    pdfT: 'My SmogSafe plan',
-    yourLoc: 'Your location',
-    noLoc: 'Location unavailable',
-    cal: 'Calendar',
-    predT: "Today's predicted AQI for this group",
-    detailBtn: 'See detailed plan',
-    pdfShort: 'PDF short',
-    pdfLong: 'PDF detailed',
-    modalK: 'DETAILED PLAN · PREDICTED AQI',
-    now: 'Now',
-    bestL: 'Best time',
-    worstL: 'Worst time',
-    hourly: 'Hour by hour',
-    sched: 'Smart schedule',
-    tmr: 'tomorrow',
-    stale: 'Offline: showing last saved forecast',
-    nameL: 'Your name (optional)',
-    thoughtL: 'Your thought (optional)',
-    themeL: 'Card colour',
-    nameP: 'Your name',
-    thoughtP: 'Write a thoughtful line, for example: I will take the metro this week.',
-    close: 'Close',
-    forG: 'For'
-  },
-  hi: {
-    navAir: 'अभी की हवा',
-    navSafety: 'सुरक्षा',
-    navPlan: 'मेरी योजना',
-    navShare: 'रोज़ का स्टेटस',
-    live: 'लाइव',
-    eyebrow: 'लाइव वायु गुणवत्ता · हर शहर',
-    heroTitle: 'हवा को समझें।<br><em>दिन को सुरक्षित रखें।</em>',
-    heroSub: 'देश और शहर चुनें: लाइव AQI, सुरक्षा के कदम, उम्र के अनुसार योजना और शेयर करने लायक रोज़ का स्टेटस।',
-    country: 'देश',
-    city: 'शहर',
-    myLoc: 'मेरा स्थान',
-    pollutants: 'प्रदूषक',
-    forecast: 'अगले 24 घंटे',
-    board: 'लाइव विश्व बोर्ड',
-    boardHint: 'अभी का US AQI',
-    k2: '02 / सुरक्षित रहें',
-    safetyT: 'यह करें। इससे बचें।',
-    dos: 'करें',
-    donts: 'न करें',
-    maskT: 'मास्क और घर की हवा',
-    k3: '03 / आपकी योजना',
-    planT: 'आपकी उम्र के लिए दिन की योजना',
-    aiK: 'AI सलाह',
-    repeat: 'रोज़ दोहराएं',
-    addAll: 'पूरा दिन Google Calendar में जोड़ें',
-    k4: '04 / रोज़ का स्टेटस',
-    shareT: 'साफ़ हवा। सुरक्षित धरती। हरे बनें।',
-    treeT: 'पेड़ लगाने का संकल्प',
-    plant: 'आज का पेड़ लगाएं',
-    shareH: 'अपना स्टेटस शेयर करें',
-    shareP: 'रोज़ एक कार्ड, तारीख के साथ। दिन भर वही, कल नया।',
-    share: 'शेयर',
-    download: 'डाउनलोड',
-    disc: 'यह मेडिकल निदान नहीं है। US AQI: Copernicus CAMS (Open-Meteo); भारत के CPCB AQI से तुलना न करें।',
-    best: 'सबसे अच्छा समय',
-    updated: 'अपडेट',
-    local: 'स्थानीय',
-    loading: 'लोड हो रहा है…',
-    retry: 'डेटा उपलब्ध नहीं। दोबारा कोशिश करें',
-    planted: 'आज का संकल्प हो गया। धन्यवाद!',
-    seed: 'पेड़ उगाने के लिए संकल्प लें।',
-    streak: 'दिन की स्ट्रीक',
-    nocity: 'शहर नहीं मिला',
-    typeMore: 'कोई भी शहर खोजने के लिए लिखें…',
-    alert: '⚠ हवा खतरनाक है। घर में रहें और खिड़कियां बंद रखें।',
-    saved: 'सेव हो गया। इसे अपने स्टेटस में लगाएं।',
-    pdfT: 'मेरी SmogSafe योजना',
-    yourLoc: 'आपका स्थान',
-    noLoc: 'स्थान उपलब्ध नहीं',
-    cal: 'कैलेंडर',
-    predT: 'इस समूह के लिए आज का अनुमानित AQI',
-    detailBtn: 'विस्तृत योजना देखें',
-    pdfShort: 'PDF संक्षिप्त',
-    pdfLong: 'PDF विस्तृत',
-    modalK: 'विस्तृत योजना · अनुमानित AQI',
-    now: 'अभी',
-    bestL: 'सबसे अच्छा समय',
-    worstL: 'सबसे खराब समय',
-    hourly: 'घंटे-दर-घंटे',
-    sched: 'स्मार्ट शेड्यूल',
-    tmr: 'कल',
-    stale: 'ऑफ़लाइन: पिछला सेव किया हुआ अनुमान दिखा रहे हैं',
-    nameL: 'आपका नाम (वैकल्पिक)',
-    thoughtL: 'आपका विचार (वैकल्पिक)',
-    themeL: 'कार्ड का रंग',
-    nameP: 'आपका नाम',
-    thoughtP: 'एक सोच-समझकर लिखी पंक्ति, जैसे: इस हफ़्ते मैं मेट्रो से जाऊंगा।',
-    close: 'बंद करें',
-    forG: 'के लिए'
   }
 };
 
@@ -293,19 +140,6 @@ function toast(message) {
   toast.timer = setTimeout(() => node.classList.remove('show'), TOAST_DURATION_MS);
 }
 
-/**
- * Map a US AQI value to its 0–5 category tier index.
- * @param {number} aqi US AQI value
- * @returns {number}
- */
-function tier(aqi) {
-  const idx = AQI_TIER_LIMITS.findIndex((limit) => aqi <= limit);
-  return idx === -1 ? 5 : idx;
-}
-
-/** Map US AQI to a 3-tier safety level (0: low, 1: moderate, 2: high). */
-const safetyLevel = (aqi) => (aqi <= AQI_SAFETY_CUTOFFS[0] ? 0 : aqi <= AQI_SAFETY_CUTOFFS[1] ? 1 : 2);
-
 /** Return the active UI theme mode ('light' or 'dark'). */
 const themeMode = () => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
 
@@ -314,24 +148,6 @@ const aqiTextColor = (tierIdx) => (D.COLORS_TX ? D.COLORS_TX[themeMode()][tierId
 
 /** Return a WCAG-AA compliant text colour for a safety zone in the active theme. */
 const zoneTextColor = (zoneIdx) => (D.ZCOL_TX ? D.ZCOL_TX[themeMode()][zoneIdx] : D.ZCOL[zoneIdx]);
-
-/**
- * Format a Date as YYYY-MM-DD in local time.
- * @param {Date} [date=new Date()]
- * @returns {string}
- */
-function dayKey(date = new Date()) {
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}`;
-}
-
-/**
- * Compute integer UTC day count for deterministic daily quote rotation.
- * @param {Date} [date=new Date()]
- * @returns {number}
- */
-function dayNum(date = new Date()) {
-  return Math.floor(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()) / MS_PER_DAY);
-}
 
 /**
  * Animate an element's numeric text from 0 to target value using cubic ease-out.
@@ -429,6 +245,7 @@ function applyI18n() {
   const spans = $('#langBtn').children;
   spans[0].classList.toggle('on', S.lang === 'en');
   spans[1].classList.toggle('on', S.lang === 'hi');
+  $('#langBtn').setAttribute('aria-pressed', String(S.lang === 'hi'));
   $('#cardLang').textContent = S.cardLang.toUpperCase();
   $('#cardLang').setAttribute('aria-pressed', String(S.cardLang === 'hi'));
 }
@@ -684,13 +501,6 @@ const readJson = (key) => {
     return null;
   }
 };
-
-/** Escape HTML special characters before template interpolation. */
-const escapeHtml = (value) =>
-  String(value === undefined || value === null ? '' : value).replace(
-    /[&<>"]/g,
-    (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[ch]
-  );
 
 /**
  * Return current local YYYY-MM-DDTHH:MM string in a target IANA timezone.
@@ -1119,10 +929,6 @@ function gcalUrl(item, wholeDay) {
   return `https://calendar.google.com/calendar/render?${params}`;
 }
 
-/** Escape special characters for RFC 5545 iCalendar fields. */
-const escapeIcs = (str) =>
-  String(str).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
-
 /**
  * Generate an iCalendar (.ics) string for a list of plan slots.
  * @param {Array<object>} list plan slots
@@ -1433,6 +1239,7 @@ function openModal() {
   const modal = $('#modal');
   modal.classList.add('open');
   modal.setAttribute('aria-hidden', 'false');
+  modal.inert = false;
   document.body.style.overflow = 'hidden';
   $('#mClose').focus();
 }
@@ -1443,6 +1250,7 @@ function closeModal() {
   if (!modal.classList.contains('open')) return;
   modal.classList.remove('open');
   modal.setAttribute('aria-hidden', 'true');
+  modal.inert = true;
   document.body.style.overflow = '';
   if (lastFocusedEl && typeof lastFocusedEl.focus === 'function') lastFocusedEl.focus();
 }
@@ -2129,8 +1937,20 @@ function reveal() {
 
 /** Populate the green-habit marquee ticker in the active language. */
 function ticker() {
-  $('#ticker').textContent =
-    `🌍 ${D.MOTI[S.lang][dayNum() % 12]}   ·   🌱 ${D.TIP[S.lang][(dayNum() + 5) % 12]}   ·   `.repeat(3);
+  const line = `🌍 ${D.MOTI[S.lang][dayNum() % 12]}   ·   🌱 ${D.TIP[S.lang][(dayNum() + 5) % 12]}   ·   `;
+  $('#ticker').textContent = line.repeat(3);
+  $('#tickerText').textContent = line;
+}
+
+/** Wire the pause/play control that lets keyboard and touch users stop the scrolling ticker (WCAG 2.2.2). */
+function initTickerControl() {
+  const btn = $('#tickerBtn');
+  btn.onclick = () => {
+    const paused = $('.ticker').classList.toggle('paused');
+    btn.setAttribute('aria-pressed', String(paused));
+    btn.setAttribute('aria-label', paused ? 'Resume scrolling tips' : 'Pause scrolling tips');
+    btn.firstElementChild.textContent = paused ? '▶' : '⏸';
+  };
 }
 
 /** Re-apply UI text, combobox values, tabs, and guidance after a language toggle. */
@@ -2269,6 +2089,7 @@ function init() {
   loadSavedState();
   applyI18n();
   initTabs();
+  initTickerControl();
   ticker();
 
   const countryIn = makeCombo(

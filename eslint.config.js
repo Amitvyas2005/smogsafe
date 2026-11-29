@@ -8,7 +8,7 @@ const browserGlobals = {
   AbortController: 'readonly', Intl: 'readonly', DOMParser: 'readonly',
   addEventListener: 'readonly', performance: 'readonly', Event: 'readonly',
   IntersectionObserver: 'readonly', innerWidth: 'readonly', innerHeight: 'readonly',
-  D: 'readonly', CPCB: 'readonly'
+  D: 'readonly', CPCB: 'readonly', T: 'readonly', SmogUtils: 'readonly'
 };
 
 const nodeGlobals = {

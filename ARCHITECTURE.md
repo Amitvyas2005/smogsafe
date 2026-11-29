@@ -8,6 +8,8 @@ public/            static front end, served as-is
   styles.css       design tokens, layout, responsive rules
   data.js          bilingual content: categories, safety lists, plan slots, capitals
   data2.js         thresholds per age group, card themes, extra content
+  js/strings.js    English and Hindi UI copy (UMD, key parity is unit tested)
+  js/utils.js      pure helpers: AQI tiers, date keys, HTML and iCalendar escaping (UMD)
   js/cpcb.js       India CPCB AQI sub-index and worst-sub-index calculation (UMD)
   app.js           state, fetching, rendering, plan, share card, i18n
 server.js          static file server + POST /api/guidance (local and Cloud Run)
@@ -18,7 +20,7 @@ tests/             node:test suites
 
 ## Request flow
 
-1. The browser loads `index.html`, then `data.js`, `data2.js`, `js/cpcb.js` and `app.js` in that order.
+1. The browser loads `index.html`, then `data.js`, `data2.js`, `js/strings.js`, `js/utils.js`, `js/cpcb.js` and `app.js` in that order.
 2. `app.js` reads the last city from `localStorage`, then calls the Open-Meteo geocoding, air-quality and weather APIs directly from the browser.
 3. Air quality is rendered: US AQI, category, pollutants, a 24-hour forecast, and — for India only — a CPCB AQI computed in the browser from the same concentrations.
 4. The guidance card is requested from `POST /api/guidance`. If that call fails, times out, or the key is missing, a locally composed card is rendered instead, so the card is never empty.

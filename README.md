@@ -63,6 +63,8 @@ public/index.html      markup
 public/styles.css      styling, responsive layout
 public/data.js         bilingual content: categories, safety lists, plan slots
 public/data2.js        thresholds per age group, themes, extra content
+public/js/strings.js   English and Hindi UI copy (shared with Node tests)
+public/js/utils.js     pure helpers: AQI tiers, dates, escaping (shared with Node tests)
 public/js/cpcb.js      India CPCB AQI calculation (shared with Node tests)
 public/app.js          UI, data fetching, plan, Gemini client, share card
 server.js              static server + POST /api/guidance + .env loader
