@@ -13,9 +13,10 @@ public/            static front end, served as-is
   js/cpcb.js       India CPCB AQI sub-index and worst-sub-index calculation (UMD)
   app.js           state, fetching, rendering, plan, share card, i18n
 server.js          static file server + POST /api/guidance (local and Cloud Run)
-api/guidance.js    the same endpoint as a Vercel serverless function
-lib/guidance-core.js  validation, prompt building, Gemini call, cache
-tests/             node:test suites
+  api/guidance.js    the same endpoint as a Vercel serverless function
+  lib/guidance-core.js  validation, prompt building, Gemini call, cache
+  lib/rate-limit.js     bounded per-client guidance request limiter
+  tests/             node:test suites
 ```
 
 ## Request flow
@@ -25,6 +26,8 @@ tests/             node:test suites
 3. Air quality is rendered: US AQI, category, pollutants, a 24-hour forecast, and — for India only — a CPCB AQI computed in the browser from the same concentrations.
 4. The guidance card is requested from `POST /api/guidance`. If that call fails, times out, or the key is missing, a locally composed card is rendered instead, so the card is never empty.
 5. The share card is drawn on a canvas at 1080 px wide; the height is computed from the content, so a longer quote produces a taller card.
+
+The guidance endpoint applies a bounded in-memory fixed-window limit of 30 requests per client per minute. It is intentionally dependency-free for the local server and Vercel function; a shared external limiter should be used when deploying multiple long-lived instances.
 
 ## Why the split
 

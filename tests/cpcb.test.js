@@ -33,6 +33,10 @@ test('CPCB AQI reports the worst sub-index and names it', () => {
   assert.equal(result.dominant, 'o3');
 });
 
+test('CPCB AQI preserves a valid clean-air score of zero', () => {
+  assert.deepEqual(cpcb.aqi({ pm25: 0, pm10: 0, no2: 0 }), { aqi: 0, dominant: 'pm25' });
+});
+
 test('CPCB AQI converts CO from µg/m³ to mg/m³ before scoring', () => {
   const withCo = cpcb.aqi({ pm25: 10, pm10: 20, co: 1500 });
   const withoutCo = cpcb.aqi({ pm25: 10, pm10: 20, no2: 5 });

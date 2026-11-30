@@ -75,7 +75,7 @@
    * @returns {string}
    */
   const escapeIcs = (str) =>
-    String(str).replace(/\\/g, '\\\\').replace(/;/g, '\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
+    String(str).replace(/\\/g, '\\\\').replace(/;/g, '\\;').replace(/,/g, '\\,').replace(/\n/g, '\\n');
 
   return { AQI_TIER_LIMITS, AQI_SAFETY_CUTOFFS, MS_PER_DAY, pad, tier, safetyLevel, dayKey, dayNum, escapeHtml, escapeIcs };
 });

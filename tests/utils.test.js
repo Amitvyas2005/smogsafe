@@ -38,5 +38,5 @@ test('escapeHtml neutralises markup and tolerates null or undefined', () => {
 });
 
 test('escapeIcs escapes the RFC 5545 special characters', () => {
-  assert.equal(u.escapeIcs('a,b;c\\d\ne'), 'a\\,b\;c\\\\d\\ne');
+  assert.equal(u.escapeIcs('a,b;c\\d\ne'), 'a\\,b\\;c\\\\d\\ne');
 });

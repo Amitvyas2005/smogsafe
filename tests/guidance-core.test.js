@@ -69,6 +69,8 @@ test('buildPrompt includes the place, AQI, pollutants and output language', () =
   assert.match(prompt, /Hindi \(Devanagari script\)/);
   assert.match(prompt, /children/);
   assert.match(prompt, /"title"/);
+  assert.match(prompt, /selected city and country/);
+  assert.doesNotMatch(prompt, /Indian cities/);
 });
 
 test('buildPrompt states when pollutant data is unavailable', () => {

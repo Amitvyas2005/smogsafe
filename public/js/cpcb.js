@@ -75,12 +75,12 @@
     let dominant = null;
     present.forEach((k) => {
       const sub = subIndex(k, values[k]);
-      if (sub !== null && sub > worst) {
+      if (sub !== null && (dominant === null || sub > worst)) {
         worst = sub;
         dominant = k;
       }
     });
-    return worst ? { aqi: worst, dominant } : null;
+    return dominant !== null ? { aqi: worst, dominant } : null;
   }
 
   return { BREAKPOINTS, AQI_SCALE, EIGHT_HOUR, subIndex, aqi };

@@ -29,9 +29,11 @@ function loadEnvFile() {
 loadEnvFile();
 
 const { generateGuidance, toHttpResponse } = require('./lib/guidance-core');
+const { createRateLimiter, clientIdFromRequest } = require('./lib/rate-limit');
 
 const ROOT_DIR = path.join(__dirname, 'public');
 const MAX_BODY_BYTES = 16 * 1024;
+const guidanceRateLimit = createRateLimiter();
 const MIME_TYPES = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
@@ -112,6 +114,12 @@ function sendJson(res, status, payload) {
 async function handleGuidance(req, res) {
   if (req.method !== 'POST') {
     sendJson(res, 405, { ok: false, error: 'Use POST.' });
+    return;
+  }
+  const rate = guidanceRateLimit(clientIdFromRequest(req));
+  if (!rate.allowed) {
+    res.setHeader('Retry-After', String(rate.retryAfter));
+    sendJson(res, 429, { ok: false, error: 'Too many guidance requests. Please try again later.' });
     return;
   }
   try {

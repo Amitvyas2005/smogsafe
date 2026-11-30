@@ -79,7 +79,7 @@ No build step, no runtime npm dependencies (`eslint` is a dev-only linter). Node
 
 `POST /api/guidance` accepts city, country, AQI, PM2.5, PM10, NO₂, temperature, care profile, language, and the cleanest and worst forecast hours.
 
-It validates and normalises the payload, builds a grounded prompt, calls Gemini with a JSON response schema, parses and sanitises the result (`title`, `body`, `action`, three `tips`), and caches it for ten minutes per city + AQI + profile + language. Errors come back as `{ ok: false, error }` with a 4xx or 503 so the client can fall back cleanly.
+It validates and normalises the payload, builds a grounded prompt, calls Gemini with a JSON response schema, parses and sanitises the result (`title`, `body`, `action`, three `tips`), and caches it in bounded memory for ten minutes using the city, AQI, pollutant readings, forecast values, profile and language. The endpoint also limits each client to 30 requests per minute. Errors come back as `{ ok: false, error }` with a 4xx, 429 or 503 so the client can fall back cleanly.
 
 The API key is read from `GEMINI_API_KEY` on the server. It is never sent to the browser.
 

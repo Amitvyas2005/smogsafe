@@ -27,6 +27,7 @@ See `ARCHITECTURE.md`. Short version:
 4. **US AQI and CPCB AQI are not comparable.** Keep the disclaimer, and keep the CPCB line India-only.
 5. **Bilingual strings stay in pairs.** Every user-facing string needs an English and a Hindi entry.
 6. **Tests before merge.** `npm test` and `npx eslint .` must both pass.
+7. **Protect the AI endpoint.** Keep the per-client rate limit enabled; use a shared external limiter when scaling beyond one process.
 
 ## Adding a feature
 

@@ -4,6 +4,9 @@
 // Keeps the Gemini API key on the server. The browser never sees it.
 
 const { generateGuidance, toHttpResponse } = require('../lib/guidance-core');
+const { createRateLimiter, clientIdFromRequest } = require('../lib/rate-limit');
+
+const guidanceRateLimit = createRateLimiter();
 
 /**
  * Vercel serverless request handler for POST /api/guidance.
@@ -18,6 +21,13 @@ module.exports = async function handler(req, res) {
   }
   if (req.method !== 'POST') {
     res.status(405).json({ ok: false, error: 'Use POST.' });
+    return;
+  }
+  const rate = guidanceRateLimit(clientIdFromRequest(req));
+  res.setHeader('X-RateLimit-Remaining', String(rate.remaining));
+  if (!rate.allowed) {
+    res.setHeader('Retry-After', String(rate.retryAfter));
+    res.status(429).json({ ok: false, error: 'Too many guidance requests. Please try again later.' });
     return;
   }
   let body = req.body;
